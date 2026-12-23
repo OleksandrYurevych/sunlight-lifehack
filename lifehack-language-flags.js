@@ -27,7 +27,7 @@
     .menu{position:fixed;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-width:104px;max-width:calc(100vw - 16px);padding:4px;border-radius:10px;border:1px solid #b68a48;background:#24151b;color:#f4d18b;box-shadow:0 8px 22px #000a;z-index:10000;direction:ltr}
     .menu[hidden]{display:none}
     .option{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-height:36px;padding:5px 9px;border:0;border-radius:6px;background:transparent;white-space:nowrap}
-    .option:hover,.option:focus-visible{background:#57333b}
+    .option:hover,.option:focus-visible{background:#57333b}.option:disabled{opacity:.48;cursor:not-allowed;background:transparent}.option:disabled .pending{font-size:10px;color:#e5d2ae;margin-left:auto}
     .option[aria-selected=true]{background:#52341e;color:#fff0bd}
     @media(pointer:coarse){.option{min-height:44px}.trigger{min-height:42px}}
   `;
@@ -47,11 +47,11 @@
   const options = [...select.options].map(option => {
     const lang=option.value, code=labels[lang]||option.textContent.trim();
     const button=document.createElement('button'); button.type='button'; button.className='option'; button.tabIndex=-1;
-    button.setAttribute('role','option'); button.setAttribute('aria-label',labels[lang]||code); button.title=labels[lang]||code;
+    button.setAttribute('role','option'); button.disabled=option.disabled; button.setAttribute('aria-label',(labels[lang]||code)+(option.disabled?' — translation pending':'')); button.title=(labels[lang]||code)+(option.disabled?' — translation pending':'');
     const flag=document.createElement('span'); flag.className='flag'; flag.setAttribute('aria-hidden','true'); showFlag(flag,lang);
     const caption=document.createElement('span'); caption.textContent=code;
-    button.append(flag,caption); menu.append(button);
-    const item={lang,code,button};
+    button.append(flag,caption); if(option.disabled){const status=document.createElement('small');status.className='pending';status.textContent='…';button.append(status)} menu.append(button);
+    const item={lang,code,button,disabled:option.disabled};
     button.addEventListener('click',()=>choose(item));
     return item;
   });
@@ -83,7 +83,7 @@
     if(restore)trigger.focus();
   }
   function focusOption(item){
-    if(!item)return;
+    if(!item||item.disabled)return;
     item.button.focus({preventScroll:true});
     const a=item.button.getBoundingClientRect(),b=menu.getBoundingClientRect();
     if(a.top<b.top)menu.scrollTop-=b.top-a.top+4;
@@ -94,6 +94,7 @@
     focusOption(options.find(o=>o.lang===select.value)||options[0]);
   }
   function choose(item){
+    if(item.disabled)return;
     if(select.value!==item.lang){
       select.value=item.lang;
       select.dispatchEvent(new Event('input',{bubbles:true}));
@@ -108,9 +109,9 @@
     if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
     e.preventDefault();
     if(menu.hidden){open();return;}
-    const i=options.findIndex(o=>o.button===shadow.activeElement);
-    const next=e.key==='Home'?0:e.key==='End'?options.length-1:e.key==='ArrowDown'?Math.min(options.length-1,i+1):Math.max(0,i-1);
-    focusOption(options[next]);
+    const enabled=options.filter(o=>!o.disabled);const i=enabled.findIndex(o=>o.button===shadow.activeElement);
+    const next=e.key==='Home'?0:e.key==='End'?enabled.length-1:e.key==='ArrowDown'?Math.min(enabled.length-1,i+1):Math.max(0,i-1);
+    focusOption(enabled[next]);
   });
   document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(host))close();},true);
   shadow.addEventListener('focusout',()=>setTimeout(()=>{if(!shadow.activeElement)close();},0));
