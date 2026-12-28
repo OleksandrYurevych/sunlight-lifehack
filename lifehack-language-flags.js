@@ -41,6 +41,8 @@
   const menu = document.createElement('div');
   menu.id = 'language-options'; menu.className = 'menu'; menu.hidden = true; menu.setAttribute('role','listbox');
   function showFlag(node,lang){
+    if(lang==='ru'){node.textContent='RU';node.style.backgroundImage='none';node.style.backgroundColor='#26323e';node.style.color='#f4d18b';node.style.font='700 10px Arial';node.style.display='inline-grid';node.style.placeItems='center';return}
+    node.textContent='';node.style.backgroundImage='';node.style.backgroundColor='';node.style.color='';node.style.font='';node.style.display='';node.style.placeItems='';
     const i = flagOrder.indexOf(lang);
     node.style.backgroundPosition = i < 0 ? '100px 100px' : ((i%8)*-24)+'px '+(Math.floor(i/8)*-18)+'px';
   }
