@@ -1,5 +1,5 @@
 /* Light of the Sun — shared mobile UI baseline. Keep project-specific art, colors and game controls. */
-@media (max-width: 760px) {
+@media screen and (max-width: 1024px) {
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :where(body, main, header, footer, section, article, nav, form, fieldset) { min-inline-size: 0; max-inline-size: 100%; }
   :where(button, input, select, textarea, a[role="button"], a.btn, a.button, a.link, summary) {
@@ -54,4 +54,34 @@
 @media (max-width: 380px) {
   :where(.actions,.toolbar,.button-row,.btn-row,.form-actions,.report-actions,.export-actions,.header-actions,.account-controls,.account-bar,.topnav,.topbar,.quicknav,.support-links,.audio-actions,.center-tabs,.chat-identity) { gap: 6px; }
   :where(.actions,.toolbar,.button-row,.btn-row,.form-actions,.report-actions,.export-actions,.header-actions,.account-controls,.account-bar,.topnav,.topbar,.quicknav,.support-links,.audio-actions,.center-tabs) > :where(button,a[role="button"],a.btn,a.button,a.link) { padding-inline: 9px; }
+}
+
+/* Responsive audit: real text controls for narrow tablets, artwork retained. */
+@media screen{
+  #old-view :is(main,.top,.panels,.ideas,.panel,.idea,.copy,.category){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+  #old-view :is(h1,h2,h3,p,li,label,a,button){overflow-wrap:anywhere}
+  #old-view .panels{grid-template-columns:minmax(0,2.1fr) repeat(2,minmax(0,1fr))}
+  #old-view .ideas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #lifehack-language-bar{box-sizing:border-box;flex-wrap:wrap;min-inline-size:0;max-inline-size:100%}
+  #lifehack-language-bar>*{min-inline-size:0;max-inline-size:100%}
+  #lifehack-language{max-inline-size:100%;min-inline-size:0}
+  #exact-view .canvas .hotspot[data-lh-uk]::after{overflow-wrap:anywhere}
+  #exact-view .mobile-menu>button {white-space:normal;overflow-wrap:anywhere}
+  dialog[open]{box-sizing:border-box;max-inline-size:calc(100vw - 20px);max-block-size:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+  dialog :is(button,input,textarea,select,.lh-info-link,.lh-item){box-sizing:border-box;max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+  #lh-info-dialog .lh-info-nav button{flex:1 1 110px;min-inline-size:0;min-block-size:44px}
+}
+@media screen and (max-width:1050px){
+  #old-view .panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #old-view .featured{grid-column:1/-1}
+}
+@media screen and (min-width:601px) and (max-width:1024px){
+  html body #exact-view .mobile-menu{grid-template-columns:repeat(3,minmax(0,1fr));max-inline-size:760px}
+}
+@media screen and (max-width:600px){
+  #old-view .panels,#old-view .ideas{grid-template-columns:minmax(0,1fr)}
+  #old-view .idea{grid-template-columns:90px minmax(0,1fr)}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+  dialog[open]{max-block-size:calc(100dvh - 16px)}
 }
